@@ -126,3 +126,7 @@ pdf文档暂时不支持中文路径，并且PDF文件预览会造成XSS攻击�
 - 公共源顺序：JSDMirror → unpkg → jsDelivr Fastly → 普通 jsDelivr（最后）。`cdnping.org/benchmark/cdn` 测的是小型 CSS 延迟，不能据此保证 WASM 大文件吞吐速度；需要国内三网实测。
 - 预览参数兼容不变；测试页面使用 `name=S01E04%204KHQHDR-GyWEB.mp4&ext=mp4` 会根据文件名至少触发 Movi，即使源站不允许前端 Range 探测。
 
+
+### 外挂字幕
+
+视频预览页支持导入 SRT、VTT、ASS 和 SSA。ASS/SSA 会转换为文本字幕，保留字幕时间和内容。嵌入到同源的 NFD 预览窗口时，播放器先向宿主请求同目录字幕。没有可用字幕时，已登录的预览页会调用本站 `/v2/subtitles/search` 查询在线字幕，并由用户选择结果。
