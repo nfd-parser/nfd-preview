@@ -230,7 +230,7 @@
                 clearTimeout(timer);
                 logCodecs('ready');
                 console.log('[NFD Movi] Playback initialized:', info());
-                onReady();
+                onReady(el);
             };
             const error = e => {
                 logCodecs('decode error');

@@ -1266,13 +1266,17 @@ let jPreview={
             return;
         }
         container.style.cssText = 'height:100vh;width:100%;display:flex;align-items:center;justify-content:center;background:#111';
-        dynamicLoadJs(this.config.staticPath + '/common/js/nfd-movi-loader.js?v5', function() {
+        dynamicLoadJs(this.config.staticPath + '/common/js/nfd-movi-loader.js?v6', function() {
             if (!window.NfdMoviLoader) {
                 self.moviErrorView(url, '高清播放器 JS 未成功初始化');
                 return;
             }
             window.NfdMoviLoader.mount(container, url, {
-                onReady: function() { self.progress.done(); },
+                onReady: function(player) {
+                    self.progress.done();
+                    if (window.NfdSubtitles) window.NfdSubtitles.mount(container, self.config.name,
+                        (file, label) => player.addSubtitleFile(file, utils.escapeHtml(label)));
+                },
                 onFallback: function(reason, info) {
                     console.error('[NFD Preview] Enhanced playback failed:', reason, info);
                     self.moviErrorView(url, reason, info);
@@ -1308,6 +1312,28 @@ let jPreview={
             }
         });
         this.bindMediaReady(player.video, url);
+        if (window.NfdSubtitles) {
+            const root = document.getElementById(container);
+            root.style.position = 'relative';
+            let activeTrack;
+            let trackUrl;
+            const releaseTrack = () => {
+                activeTrack?.remove();
+                if (trackUrl) URL.revokeObjectURL(trackUrl);
+            };
+            player.on('destroy', releaseTrack);
+            window.NfdSubtitles.mount(root, this.config.name, (file, label) => {
+                releaseTrack();
+                activeTrack = document.createElement('track');
+                trackUrl = URL.createObjectURL(file);
+                activeTrack.kind = 'subtitles';
+                activeTrack.label = label;
+                activeTrack.src = trackUrl;
+                player.video.append(activeTrack);
+                activeTrack.track.mode = 'showing';
+            });
+        }
+
         // The browser can accept MP4 video yet silently fail to decode audio.
         // Keep an explicit enhancement option even after a "compatible" probe.
         if (['mp4','m4v','3gp'].includes(this.config.ext)) {
